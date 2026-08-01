@@ -3,20 +3,31 @@ import "../styles/founderSection.css";
 import { FaLinkedinIn, FaYoutube, FaInstagram } from "react-icons/fa";
 import API from "../config/api";
 import axios from "axios";
+import OtpModal from "./OtpModal";
+import { isEmailVerified } from "../utils/otpHelper";
 
 
 export default function FounderSection() {
 
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
-  const [status, setStatus] = useState("idle"); // idle | loading | success | error
+  const [status, setStatus] = useState("idle"); // idle | loading | sending_otp | success | error
   const [errorMsg, setErrorMsg] = useState("");
+  const [showOtpModal, setShowOtpModal] = useState(false);
+
+  const isVerified = isEmailVerified(form.email);
 
   const handleChange = (e) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    if (name === "phone") {
+      // Only digits (0-9) and max 10 digits allowed
+      const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
+      setForm((prev) => ({ ...prev, phone: digitsOnly }));
+      return;
+    }
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const sendBookingRequest = async () => {
     setStatus("loading");
     setErrorMsg("");
 
@@ -33,6 +44,45 @@ export default function FounderSection() {
       setStatus("error");
       setErrorMsg(err?.response?.data?.message || "Something went wrong. Please try again.");
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg("");
+
+    if (!form.name.trim() || !form.email.trim() || !form.phone.trim()) {
+      setErrorMsg("Please fill out all required fields.");
+      return;
+    }
+
+    // Validate phone number: must be exactly 10 digits
+    if (!/^\d{10}$/.test(form.phone)) {
+      setErrorMsg("Phone number must be exactly 10 numeric digits.");
+      return;
+    }
+
+    // Check if email is already verified in browser storage
+    if (isVerified) {
+      sendBookingRequest();
+    } else {
+      // Send OTP to unverified email address
+      setStatus("sending_otp");
+      try {
+        await axios.post(`${API}/send-otp`, { email: form.email.trim() });
+        setStatus("idle");
+        setShowOtpModal(true);
+      } catch (err) {
+        setStatus("error");
+        setErrorMsg(
+          err?.response?.data?.message || "Failed to send verification code. Please check your email."
+        );
+      }
+    }
+  };
+
+  const handleOtpVerified = () => {
+    setShowOtpModal(false);
+    sendBookingRequest();
   };
 
   return (
@@ -143,7 +193,12 @@ export default function FounderSection() {
                 </div>
 
                 <div className="cf-field">
-                  <label htmlFor="cf-email">Email Address</label>
+                  <div className="cf-email-label-row">
+                    <label htmlFor="cf-email">Email Address</label>
+                    {form.email.trim().length > 3 && isVerified && (
+                      <span className="cf-verified-badge">✓ Verified</span>
+                    )}
+                  </div>
                   <input
                     id="cf-email"
                     type="email"
@@ -163,7 +218,9 @@ export default function FounderSection() {
                   id="cf-phone"
                   type="tel"
                   name="phone"
-                  placeholder="+91 00000 00000"
+                  placeholder="10-digit phone number"
+                  maxLength={10}
+                  inputMode="numeric"
                   value={form.phone}
                   onChange={handleChange}
                   required
@@ -189,9 +246,9 @@ export default function FounderSection() {
               <button
                 type="submit"
                 className="cf-submit"
-                disabled={status === "loading"}
+                disabled={status === "loading" || status === "sending_otp"}
               >
-                {status === "loading" ? (
+                {status === "loading" || status === "sending_otp" ? (
                   <span className="cf-spinner" />
                 ) : (
                   "Send Message →"
@@ -203,6 +260,14 @@ export default function FounderSection() {
           )}
 
         </div>
+
+        {/* OTP Verification Modal */}
+        <OtpModal
+          isOpen={showOtpModal}
+          email={form.email.trim()}
+          onClose={() => setShowOtpModal(false)}
+          onVerified={handleOtpVerified}
+        />
 
         {/* ── FOOTER STRIP ── */}
         <div className="footer-strip">

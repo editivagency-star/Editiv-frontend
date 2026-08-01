@@ -2,6 +2,8 @@ import { useState } from "react";
 import axios from "axios";
 import "../styles/bookingModal.css";
 import API from "../config/api";
+import OtpModal from "./OtpModal";
+import { isEmailVerified } from "../utils/otpHelper";
 
 export default function BookingModal({ open, onClose }) {
 
@@ -14,21 +16,29 @@ export default function BookingModal({ open, onClose }) {
   });
 
   const [loading, setLoading] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [showOtpModal, setShowOtpModal] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+
+  const isVerified = isEmailVerified(form.email);
 
   if (!open) return null;
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+    if (name === "phone") {
+      const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
+      setForm((prev) => ({ ...prev, phone: digitsOnly }));
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      [name]: value
+    }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
+  const sendBookingRequest = async () => {
     setLoading(true);
     setError("");
 
@@ -57,76 +67,142 @@ export default function BookingModal({ open, onClose }) {
     }
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || !form.datetime) {
+      setError("Please fill out all required fields.");
+      return;
+    }
+
+    if (!/^\d{10}$/.test(form.phone)) {
+      setError("Phone number must be exactly 10 numeric digits.");
+      return;
+    }
+
+    if (isVerified) {
+      sendBookingRequest();
+    } else {
+      setSendingOtp(true);
+      try {
+        await axios.post(`${API}/send-otp`, { email: form.email.trim() });
+        setSendingOtp(false);
+        setShowOtpModal(true);
+      } catch (err) {
+        setSendingOtp(false);
+        setError(
+          err?.response?.data?.message || "Failed to send verification code. Check email."
+        );
+      }
+    }
+  };
+
+  const handleOtpVerified = () => {
+    setShowOtpModal(false);
+    sendBookingRequest();
+  };
+
   return (
-    <div className="booking-overlay" onClick={onClose}>
-      <div className="booking-modal" onClick={e => e.stopPropagation()}>
+    <>
+      <div className="booking-overlay" onClick={onClose}>
+        <div className="booking-modal" onClick={e => e.stopPropagation()}>
 
-        {!success ? (
-          <>
-            <h2>Book Your Free Call</h2>
+          {!success ? (
+            <>
+              <h2>Book Your Free Call</h2>
 
-            <form className="booking-form" onSubmit={handleSubmit}>
+              <form className="booking-form" onSubmit={handleSubmit}>
 
-              <input
-                type="text"
-                name="name"
-                placeholder="Your Name"
-                value={form.name}
-                onChange={handleChange}
-                required
-              />
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Your Name"
+                  value={form.name}
+                  onChange={handleChange}
+                  required
+                />
 
-              <input
-                type="email"
-                name="email"
-                placeholder="Your Email"
-                value={form.email}
-                onChange={handleChange}
-                required
-              />
+                <div style={{ position: "relative" }}>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="Your Email"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                  />
+                  {form.email.trim().length > 3 && isVerified && (
+                    <span style={{
+                      position: "absolute",
+                      right: "12px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      background: "rgba(0, 255, 136, 0.15)",
+                      border: "1px solid #00ff88",
+                      color: "#00ff88",
+                      fontSize: "11px",
+                      fontWeight: "700",
+                      padding: "2px 8px",
+                      borderRadius: "12px"
+                    }}>
+                      ✓ Verified
+                    </span>
+                  )}
+                </div>
 
-              <input
-                type="tel"
-                name="phone"
-                placeholder="Phone Number"
-                value={form.phone}
-                onChange={handleChange}
-                required
-              />
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="10-digit phone number"
+                  maxLength={10}
+                  inputMode="numeric"
+                  value={form.phone}
+                  onChange={handleChange}
+                  required
+                />
 
-              <input
-                type="datetime-local"
-                name="datetime"
-                value={form.datetime}
-                onChange={handleChange}
-                required
-              />
+                <input
+                  type="datetime-local"
+                  name="datetime"
+                  value={form.datetime}
+                  onChange={handleChange}
+                  required
+                />
 
-              <textarea
-                name="message"
-                placeholder="Type your message..."
-                value={form.message}
-                onChange={handleChange}
-              />
+                <textarea
+                  name="message"
+                  placeholder="Type your message..."
+                  value={form.message}
+                  onChange={handleChange}
+                />
 
-              {error && <p className="error-text">{error}</p>}
+                {error && <p className="error-text">{error}</p>}
 
-              <button type="submit" disabled={loading}>
-                {loading ? "Submitting..." : "Submit Booking →"}
-              </button>
+                <button type="submit" disabled={loading || sendingOtp}>
+                  {loading || sendingOtp ? "Submitting..." : "Submit Booking →"}
+                </button>
 
-            </form>
-          </>
-        ) : (
-          <div className="success-box">
-            ✅ Booking Submitted!
-            <p>We’ll contact you shortly.</p>
-          </div>
-        )}
+              </form>
+            </>
+          ) : (
+            <div className="success-box">
+              ✅ Booking Submitted!
+              <p>We’ll contact you shortly.</p>
+            </div>
+          )}
 
-        <span className="close-btn" onClick={onClose}>✕</span>
+          <span className="close-btn" onClick={onClose}>✕</span>
 
+        </div>
       </div>
-    </div>
+
+      <OtpModal
+        isOpen={showOtpModal}
+        email={form.email.trim()}
+        onClose={() => setShowOtpModal(false)}
+        onVerified={handleOtpVerified}
+      />
+    </>
   );
 }
