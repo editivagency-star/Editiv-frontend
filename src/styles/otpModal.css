@@ -39,6 +39,7 @@
   text-align: center;
   color: #ffffff;
   font-family: inherit;
+  box-sizing: border-box;
 }
 
 .otp-close-btn {
@@ -93,6 +94,7 @@
   color: #94a3b8;
   line-height: 1.5;
   margin: 0 0 24px;
+  word-wrap: break-word;
 }
 
 .otp-email-highlight {
@@ -106,20 +108,26 @@
   gap: 8px;
   justify-content: center;
   margin-bottom: 24px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .otp-digit-input {
-  width: 48px;
-  height: 56px;
+  flex: 1 1 0px;
+  min-width: 0;
+  max-width: 48px;
+  height: 54px;
   background: #070b12;
   border: 1.5px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   color: #00ff88;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   text-align: center;
   outline: none;
   transition: all 0.2s ease;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .otp-digit-input:focus {
@@ -210,5 +218,66 @@
 @keyframes otpSpin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* ===== MOBILE RESPONSIVE MEDIA QUERIES ===== */
+
+@media (max-width: 480px) {
+  .otp-modal-overlay {
+    padding: 12px;
+  }
+
+  .otp-modal-card {
+    padding: 26px 16px;
+    border-radius: 16px;
+    max-width: 100%;
+  }
+
+  .otp-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+
+  .otp-modal-title {
+    font-size: 19px;
+  }
+
+  .otp-modal-subtitle {
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+
+  .otp-inputs-container {
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .otp-digit-input {
+    height: 48px;
+    font-size: 20px;
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .otp-modal-card {
+    padding: 22px 12px;
+  }
+
+  .otp-inputs-container {
+    gap: 4px;
+  }
+
+  .otp-digit-input {
+    height: 42px;
+    font-size: 17px;
+    border-radius: 8px;
+  }
+
+  .otp-modal-title {
+    font-size: 18px;
   }
 }
