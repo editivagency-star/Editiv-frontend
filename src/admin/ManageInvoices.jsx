@@ -75,6 +75,8 @@ export default function ManageInvoices() {
     subtotal: 0,
     tax: 0,
     grandTotal: 0,
+    advancePayment: 0,
+    duePayment: 0,
     notes: defaultNotes,
   });
 
@@ -136,6 +138,16 @@ export default function ManageInvoices() {
     });
   };
 
+  // Helper: limit phone number to 10 digits
+  const formatPhone10 = (phone) => {
+    if (!phone) return "";
+    const clean = phone.toString().replace(/\D/g, "");
+    if (clean.length > 10 && clean.startsWith("91")) {
+      return clean.slice(2, 12);
+    }
+    return clean.slice(0, 10);
+  };
+
   const handleOpenCreate = () => {
     setForm({
       invoiceNumber: generateRandomNo(),
@@ -152,6 +164,8 @@ export default function ManageInvoices() {
       subtotal: 0,
       tax: 0,
       grandTotal: 0,
+      advancePayment: 0,
+      duePayment: 0,
       notes: defaultNotes,
     });
     setFormError("");
@@ -170,7 +184,7 @@ export default function ManageInvoices() {
       clientName: inv.clientName,
       clientAddress: inv.clientAddress || "",
       clientEmail: inv.clientEmail || "",
-      clientPhone: inv.clientPhone || "",
+      clientPhone: formatPhone10(inv.clientPhone || ""),
       senderName: inv.senderName || defaultSender.senderName,
       senderAddress: inv.senderAddress || defaultSender.senderAddress,
       senderContact: inv.senderContact || defaultSender.senderContact,
@@ -179,6 +193,8 @@ export default function ManageInvoices() {
       subtotal: inv.subtotal,
       tax: inv.tax,
       grandTotal: inv.grandTotal,
+      advancePayment: inv.advancePayment !== undefined ? inv.advancePayment : 0,
+      duePayment: inv.duePayment !== undefined ? inv.duePayment : (inv.type === "invoice" ? Math.max(0, (inv.grandTotal || 0) - (inv.advancePayment || 0)) : 0),
       notes: inv.notes || defaultNotes,
     });
     setFormError("");
@@ -207,8 +223,37 @@ export default function ManageInvoices() {
       merged.subtotal = subtotal;
       merged.grandTotal = subtotal + (Number(merged.tax) || 0);
 
+      // Recalculate duePayment if type is invoice and duePayment was not explicitly set in updates
+      if (merged.type === "invoice" && !("duePayment" in updates)) {
+        const adv = Number(merged.advancePayment) || 0;
+        merged.duePayment = Math.max(0, merged.grandTotal - adv);
+      }
+
       return merged;
     });
+  };
+
+  const handleTypeChange = (newType) => {
+    if (newType === "invoice") {
+      const adv = Number(form.advancePayment) || 0;
+      const due = form.duePayment !== undefined && form.duePayment !== 0
+        ? form.duePayment
+        : Math.max(0, form.grandTotal - adv);
+      updateFormFields({ type: newType, duePayment: due });
+    } else {
+      updateFormFields({ type: newType });
+    }
+  };
+
+  const handleAdvancePaymentChange = (val) => {
+    const adv = val === "" ? 0 : parseFloat(val) || 0;
+    const due = Math.max(0, form.grandTotal - adv);
+    updateFormFields({ advancePayment: adv, duePayment: due });
+  };
+
+  const handleDuePaymentChange = (val) => {
+    const due = val === "" ? 0 : parseFloat(val) || 0;
+    updateFormFields({ duePayment: due });
   };
 
   const handleClientSelect = (clientId) => {
@@ -231,7 +276,7 @@ export default function ManageInvoices() {
         clientName: selected.name + companyPart,
         clientAddress: selected.companyName || "",
         clientEmail: selected.email || "",
-        clientPhone: selected.phone || "",
+        clientPhone: formatPhone10(selected.phone || ""),
       });
     }
   };
@@ -265,6 +310,11 @@ export default function ManageInvoices() {
     }
     if (!form.clientName) {
       setFormError("Client Name is required.");
+      setSaving(false);
+      return;
+    }
+    if (form.clientPhone && form.clientPhone.length !== 10) {
+      setFormError("Client Phone number must be exactly 10 digits.");
       setSaving(false);
       return;
     }
@@ -394,7 +444,17 @@ export default function ManageInvoices() {
                       <td style={{ fontWeight: 600 }}>{inv.invoiceNumber}</td>
                       <td style={{ fontSize: "13px", color: "var(--text-secondary)" }}>{inv.serviceType || "Social Media Marketing"}</td>
                       <td>{inv.clientName}</td>
-                      <td style={{ fontWeight: 700 }}>₹ {(inv.grandTotal || 0).toLocaleString()}</td>
+                      <td>
+                        <div style={{ fontWeight: 700 }}>₹ {(inv.grandTotal || 0).toLocaleString()}</div>
+                        {inv.type === "invoice" && (
+                          <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "2px" }}>
+                            <span>Adv: ₹ {(inv.advancePayment || 0).toLocaleString()}</span>
+                            <span style={{ marginLeft: "6px", color: (inv.duePayment > 0 ? "#f87171" : "#4ade80"), fontWeight: 600 }}>
+                              Due: ₹ {(inv.duePayment !== undefined ? inv.duePayment : Math.max(0, (inv.grandTotal || 0) - (inv.advancePayment || 0))).toLocaleString()}
+                            </span>
+                          </div>
+                        )}
+                      </td>
                       <td>
                         <div className="mi-actions">
                           <button
@@ -500,7 +560,7 @@ export default function ManageInvoices() {
                   <label>Document Type *</label>
                   <select
                     value={form.type}
-                    onChange={(e) => updateFormFields({ type: e.target.value })}
+                    onChange={(e) => handleTypeChange(e.target.value)}
                   >
                     <option value="quote">Quotation</option>
                     <option value="invoice">Invoice</option>
@@ -550,6 +610,31 @@ export default function ManageInvoices() {
                     <option value="Event Captures">Event Captures</option>
                   </select>
                 </div>
+
+                {form.type === "invoice" && (
+                  <>
+                    <div className="mi-field-group">
+                      <label>Advance Payment (₹)</label>
+                      <input
+                        type="number"
+                        placeholder="0"
+                        min="0"
+                        value={form.advancePayment === 0 ? "" : form.advancePayment}
+                        onChange={(e) => handleAdvancePaymentChange(e.target.value)}
+                      />
+                    </div>
+                    <div className="mi-field-group">
+                      <label>Due Payment (₹)</label>
+                      <input
+                        type="number"
+                        placeholder="0"
+                        min="0"
+                        value={form.duePayment === 0 ? "" : form.duePayment}
+                        onChange={(e) => handleDuePaymentChange(e.target.value)}
+                      />
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
@@ -604,10 +689,15 @@ export default function ManageInvoices() {
                 <div className="mi-field-group">
                   <label>Client Phone</label>
                   <input
-                    type="text"
-                    placeholder="Phone number"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="Enter 10-digit phone number"
+                    maxLength={10}
                     value={form.clientPhone}
-                    onChange={(e) => updateFormFields({ clientPhone: e.target.value })}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                      updateFormFields({ clientPhone: digits });
+                    }}
                   />
                 </div>
               </div>
@@ -740,6 +830,33 @@ export default function ManageInvoices() {
                   <span>Grand Total:</span>
                   <strong>₹ {form.grandTotal.toLocaleString()}</strong>
                 </div>
+
+                {form.type === "invoice" && (
+                  <>
+                    <div className="mi-total-row" style={{ alignItems: "center" }}>
+                      <span>Advance Payment (₹):</span>
+                      <input
+                        type="number"
+                        className="mi-tax-input"
+                        value={form.advancePayment === 0 ? "" : form.advancePayment}
+                        placeholder="0"
+                        min="0"
+                        onChange={(e) => handleAdvancePaymentChange(e.target.value)}
+                      />
+                    </div>
+                    <div className="mi-total-row" style={{ alignItems: "center" }}>
+                      <span>Due Payment (₹):</span>
+                      <input
+                        type="number"
+                        className="mi-tax-input"
+                        value={form.duePayment === 0 ? "" : form.duePayment}
+                        placeholder="0"
+                        min="0"
+                        onChange={(e) => handleDuePaymentChange(e.target.value)}
+                      />
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
@@ -864,6 +981,18 @@ export default function ManageInvoices() {
                     <span>Grand Total</span>
                     <strong>₹ {(selectedInvoice.grandTotal || 0).toLocaleString()}</strong>
                   </div>
+                  {selectedInvoice.type === "invoice" && (
+                    <>
+                      <div className="ipc-calc-row advance-row">
+                        <span>Advance Paid</span>
+                        <strong>₹ {(selectedInvoice.advancePayment || 0).toLocaleString()}</strong>
+                      </div>
+                      <div className={`ipc-calc-row due-row ${(selectedInvoice.duePayment === 0 || (selectedInvoice.duePayment === undefined && (selectedInvoice.grandTotal || 0) <= (selectedInvoice.advancePayment || 0))) ? "paid" : ""}`}>
+                        <span>{(selectedInvoice.duePayment === 0 || (selectedInvoice.duePayment === undefined && (selectedInvoice.grandTotal || 0) <= (selectedInvoice.advancePayment || 0))) ? "Status: Fully Paid" : "Balance Due"}</span>
+                        <strong>₹ {(selectedInvoice.duePayment !== undefined ? selectedInvoice.duePayment : Math.max(0, (selectedInvoice.grandTotal || 0) - (selectedInvoice.advancePayment || 0))).toLocaleString()}</strong>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {/* Note / Terms section */}

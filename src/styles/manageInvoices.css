@@ -655,6 +655,33 @@
   color: #ffffff;
 }
 
+.ipc-calc-row.advance-row {
+  margin-top: 6px;
+  border-top: 1px dashed #d1d5db;
+  padding-top: 6px;
+  color: #374151;
+  font-weight: 600;
+}
+
+.ipc-calc-row.due-row {
+  margin-top: 4px;
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ipc-calc-row.due-row.paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ipc-calc-row.due-row strong {
+  color: inherit;
+}
+
 /* Notes section */
 .ipc-notes-box {
   background: #f3fdf4;
@@ -784,6 +811,20 @@
   .ipc-calc-row.grand-total {
     background-color: #43da15 !important;
     color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .ipc-calc-row.due-row {
+    background-color: #fee2e2 !important;
+    color: #b91c1c !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .ipc-calc-row.due-row.paid {
+    background-color: #dcfce7 !important;
+    color: #15803d !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

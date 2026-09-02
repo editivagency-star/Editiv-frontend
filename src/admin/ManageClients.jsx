@@ -246,9 +246,15 @@ export default function ManageClients() {
                   <label>Phone</label>
                   <input
                     id="client-form-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    placeholder="+1 555 000 0000"
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                      setForm({ ...form, phone: digits });
+                    }}
+                    placeholder="10-digit phone number"
                   />
                 </div>
               </div>
