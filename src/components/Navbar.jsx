@@ -68,7 +68,7 @@ export default function Navbar() {
         </li>
         <li>
           <Link to="/client/login" className="nav-portal-link" onClick={() => setMobileMenuOpen(false)}>
-            <FiUser /> Client Login
+            <FiUser /> User Login
           </Link>
         </li>
       </ul>
