@@ -8,7 +8,8 @@ import {
   FiMonitor,
 } from "react-icons/fi";
 import { useEffect, useRef } from "react";
-import ScrollReveal, { useScrollReveal } from "./ScrollAnimations";
+import ScrollReveal from "./ScrollAnimations";
+import { buildWhatsAppUrl } from "../config/siteConfig";
 
 const services = [
   {
@@ -110,10 +111,11 @@ function TiltCard({ children, className }) {
 
 export default function Services() {
   const openWhatsApp = (serviceName) => {
-    const msg = encodeURIComponent(
-      `Hi Editiv Agency! I want to book: ${serviceName}. Please share the details.`
+    window.open(
+      buildWhatsAppUrl(`Hi Editiv Agency! I want to book: ${serviceName}. Please share the details.`),
+      "_blank",
+      "noopener,noreferrer"
     );
-    window.open(`https://wa.me/919436452223?text=${msg}`, "_blank");
   };
 
   return (

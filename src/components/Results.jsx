@@ -3,22 +3,22 @@ import "../styles/results.css";
 
 const results = [
   {
-    brand: "Fisdom",
+    brand: "Medicus Group of Institutions",
     title: "Strengthening Brand Value in Just 2–3 Months",
     desc: "Medicus Group of Institutions partnered with Editiv for their marketing, and within a short span of 2–3 months, we played a key role in enhancing their brand value and overall market presence.",
-    logo: "/logos/logo14.png",
+    logo: "/logos/logo14.webp",
   },
   {
-    brand: "Formula Guy",
+    brand: "MemoHack",
     title: "Consistent Growth & Strong Audience Response",
-    desc: "Since partnering with us, Memohack's coaching institute has seen a steady rise in audience response, driven by consistent content and effective growth strategies.",
-    logo: "/logos/logo17.png",
+    desc: "Since partnering with us, MemoHack has seen a steady rise in audience response, driven by consistent content and effective growth strategies.",
+    logo: "/logos/logo17.webp",
   },
   {
-    brand: "RangDe",
+    brand: "Chemistry Classes With Datta",
     title: "Driving High-Quality Leads & Business Growth",
-    desc: "Since partnering with us, CCD has experienced a significant increase in high-quality leads, contributing to substantial business growth and improved performance.",
-    logo: "/logos/logo16.png",
+    desc: "Since partnering with us, Chemistry Classes With Datta has experienced a significant increase in high-quality leads, contributing to substantial enrollment growth and stronger brand recall.",
+    logo: "/logos/logo16.webp",
   },
 ];
 
@@ -90,7 +90,7 @@ export default function Results() {
             >
               <div className="result-content">
                 <div className="logo-box">
-                  <img src={item.logo} alt={item.brand} />
+                  <img src={item.logo} alt={item.brand} loading="lazy" decoding="async" />
                 </div>
 
                 <div className="result-text">

@@ -1,25 +1,27 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import "../styles/founderSection.css";
-import { FaLinkedinIn, FaYoutube, FaInstagram } from "react-icons/fa";
+import { FaYoutube, FaInstagram, FaFacebookF, FaWhatsapp, FaGoogle } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import API from "../config/api";
 import axios from "axios";
 import OtpModal from "./OtpModal";
-import { isEmailVerified } from "../utils/otpHelper";
-
+import BookingModal from "./BookingModal";
+import { clearVerifiedEmail, getVerificationToken, isEmailVerified } from "../utils/otpHelper";
+import { SOCIAL_LINKS } from "../config/siteConfig";
 
 export default function FounderSection() {
-
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [status, setStatus] = useState("idle"); // idle | loading | sending_otp | success | error
   const [errorMsg, setErrorMsg] = useState("");
   const [showOtpModal, setShowOtpModal] = useState(false);
+  const [showBookingModal, setShowBookingModal] = useState(false);
 
   const isVerified = isEmailVerified(form.email);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     if (name === "phone") {
-      // Only digits (0-9) and max 10 digits allowed
       const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
       setForm((prev) => ({ ...prev, phone: digitsOnly }));
       return;
@@ -27,9 +29,11 @@ export default function FounderSection() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const sendBookingRequest = async () => {
+  const sendBookingRequest = async (overrideToken) => {
     setStatus("loading");
     setErrorMsg("");
+
+    const verificationToken = overrideToken || getVerificationToken(form.email);
 
     try {
       await axios.post(`${API}/booking`, {
@@ -37,10 +41,24 @@ export default function FounderSection() {
         email: form.email,
         phone: form.phone,
         message: form.message,
+        verificationToken,
       });
       setStatus("success");
       setForm({ name: "", email: "", phone: "", message: "" });
     } catch (err) {
+      if (err?.response?.status === 401) {
+        clearVerifiedEmail(form.email);
+        setStatus("sending_otp");
+        try {
+          await axios.post(`${API}/send-otp`, { email: form.email.trim() });
+          setStatus("idle");
+          setShowOtpModal(true);
+        } catch (otpErr) {
+          setStatus("error");
+          setErrorMsg(otpErr?.response?.data?.message || "Please verify your email to continue.");
+        }
+        return;
+      }
       setStatus("error");
       setErrorMsg(err?.response?.data?.message || "Something went wrong. Please try again.");
     }
@@ -55,17 +73,14 @@ export default function FounderSection() {
       return;
     }
 
-    // Validate phone number: must be exactly 10 digits
     if (!/^\d{10}$/.test(form.phone)) {
       setErrorMsg("Phone number must be exactly 10 numeric digits.");
       return;
     }
 
-    // Check if email is already verified in browser storage
     if (isVerified) {
       sendBookingRequest();
     } else {
-      // Send OTP to unverified email address
       setStatus("sending_otp");
       try {
         await axios.post(`${API}/send-otp`, { email: form.email.trim() });
@@ -80,105 +95,99 @@ export default function FounderSection() {
     }
   };
 
-  const handleOtpVerified = () => {
+  const handleOtpVerified = (_email, verificationToken) => {
     setShowOtpModal(false);
-    sendBookingRequest();
+    sendBookingRequest(verificationToken);
   };
 
   return (
     <section className="founder-section">
-
       <div className="founder-wrapper">
-
         {/* IMAGE */}
         <div className="founder-image-stack">
-
           <img
-            src="/founder.png?v=2"
-            alt="Parthiv Chakraborty"
+            src="/founder.webp"
+            alt="Parthiv Chakraborty — Founder of Editiv Agency"
             className="founder-img"
+            loading="lazy"
+            decoding="async"
           />
-
         </div>
 
         {/* CONTENT */}
         <div className="founder-content">
-
           <p className="founder-small">Meet The Founder</p>
 
-          <h2 className="neon-text" style={{ display: 'inline-block' }}>Parthiv Chakraborty</h2>
+          <h2 className="neon-text" style={{ display: "inline-block" }}>Parthiv Chakraborty</h2>
           <br /><br />
           <p>
-            As an entrepreneur and visionary content strategist, Parthiv has dedicated his career to mastering the art of high-retention digital media. He understands that modern brand growth isn't just about fleeting views—it's about engineering viral momentum and building highly dedicated loyal communities.
+            As an entrepreneur and visionary content strategist, Parthiv has dedicated his career to mastering the art of high-retention digital media. He understands that modern brand growth isn&apos;t just about fleeting views—it&apos;s about engineering viral momentum and building highly dedicated loyal communities.
           </p>
 
           <p>
-            Having personally developed growth strategies that have amassed millions of views across Instagram and YouTube, Parthiv leads the EditIV team with a uniquely data-driven, creative-first methodology.
+            Having personally developed growth strategies that have amassed millions of views across Instagram and YouTube, Parthiv leads the Editiv team with a uniquely data-driven, creative-first methodology.
           </p>
 
           <p>
             His mission is clear: to help ambitious visionaries and businesses unlock exponential growth through elite video editing, dominant social positioning, and relentless creative execution.
           </p>
 
-          <div className="founder-socials" style={{ display: 'flex', gap: '22px', marginTop: '30px' }}>
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" style={{ color: '#fff', fontSize: '22px', opacity: '0.7', transition: 'all 0.3s ease' }} onMouseOver={(e) => { e.currentTarget.style.color = '#00ff88'; e.currentTarget.style.opacity = '1'; }} onMouseOut={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.opacity = '0.7'; }}>
+          <div className="founder-socials" style={{ display: "flex", gap: "22px", marginTop: "30px" }}>
+            <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Editiv Agency on Instagram" className="founder-social-link">
               <FaInstagram />
             </a>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" style={{ color: '#fff', fontSize: '22px', opacity: '0.7', transition: 'all 0.3s ease' }} onMouseOver={(e) => { e.currentTarget.style.color = '#00ff88'; e.currentTarget.style.opacity = '1'; }} onMouseOut={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.opacity = '0.7'; }}>
-              <FaLinkedinIn />
-            </a>
-            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" style={{ color: '#fff', fontSize: '22px', opacity: '0.7', transition: 'all 0.3s ease' }} onMouseOver={(e) => { e.currentTarget.style.color = '#00ff88'; e.currentTarget.style.opacity = '1'; }} onMouseOut={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.opacity = '0.7'; }}>
+            <a href={SOCIAL_LINKS.youtube} target="_blank" rel="noopener noreferrer" aria-label="Editiv Agency on YouTube" className="founder-social-link">
               <FaYoutube />
+            </a>
+            <a href={SOCIAL_LINKS.twitter} target="_blank" rel="noopener noreferrer" aria-label="Editiv Agency on X" className="founder-social-link">
+              <FaXTwitter />
+            </a>
+            <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="Editiv Agency on Facebook" className="founder-social-link">
+              <FaFacebookF />
             </a>
           </div>
         </div>
-
       </div>
 
       {/* ================= CONTACT FORM SECTION ================= */}
-
       <div className="contact-footer-box">
-
         <p className="contact-small">CONTACT US</p>
 
-        <h2 className="contact-title">Let's connect</h2>
+        <h2 className="contact-title">Let&apos;s connect</h2>
 
         <div className="contact-buttons">
-
-          <a href="#" className="contact-btn primary">
+          <button
+            type="button"
+            className="contact-btn primary"
+            onClick={() => setShowBookingModal(true)}
+          >
             Book Call
-          </a>
+          </button>
 
           <a
-            href="https://wa.me/919999999999"
+            href={SOCIAL_LINKS.whatsapp}
             target="_blank"
+            rel="noopener noreferrer"
             className="contact-btn secondary"
           >
-            Chat On Whatsapp
+            Chat On WhatsApp
           </a>
-
         </div>
 
         {/* ── FORM ── */}
         <div className="cf-form-wrapper">
-
           <div className="cf-form-label">Send us a message</div>
 
           {status === "success" ? (
-
             <div className="cf-success">
               <div className="cf-success-icon">✓</div>
               <h3>Message Sent!</h3>
-              <p>We've received your message and sent a confirmation to your email. We'll be in touch within 24 hours.</p>
-              <button className="cf-send-again" onClick={() => setStatus("idle")}>Send another message</button>
+              <p>We&apos;ve received your message and sent a confirmation to your email. We&apos;ll be in touch within 24 hours.</p>
+              <button type="button" className="cf-send-again" onClick={() => setStatus("idle")}>Send another message</button>
             </div>
-
           ) : (
-
             <form className="cf-form" onSubmit={handleSubmit} noValidate>
-
               <div className="cf-row">
-
                 <div className="cf-field">
                   <label htmlFor="cf-name">Full Name</label>
                   <input
@@ -209,7 +218,6 @@ export default function FounderSection() {
                     required
                   />
                 </div>
-
               </div>
 
               <div className="cf-field">
@@ -254,11 +262,8 @@ export default function FounderSection() {
                   "Send Message →"
                 )}
               </button>
-
             </form>
-
           )}
-
         </div>
 
         {/* OTP Verification Modal */}
@@ -269,29 +274,45 @@ export default function FounderSection() {
           onVerified={handleOtpVerified}
         />
 
-        {/* ── FOOTER STRIP ── */}
-        <div className="footer-strip">
+        {/* Book Call Modal */}
+        <BookingModal
+          open={showBookingModal}
+          onClose={() => setShowBookingModal(false)}
+        />
 
+        {/* ── FOOTER STRIP ── */}
+        <footer className="footer-strip">
           <div className="social-icons">
-            <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">
-              <FaLinkedinIn />
+            <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              <FaInstagram />
             </a>
-            <a href="https://www.youtube.com/" target="_blank" rel="noreferrer">
+            <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+              <FaFacebookF />
+            </a>
+            <a href={SOCIAL_LINKS.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube">
               <FaYoutube />
             </a>
-            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">
-              <FaInstagram />
+            <a href={SOCIAL_LINKS.twitter} target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
+              <FaXTwitter />
+            </a>
+            <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+              <FaWhatsapp />
+            </a>
+            <a href={SOCIAL_LINKS.gmb} target="_blank" rel="noopener noreferrer" aria-label="Google Business Profile">
+              <FaGoogle />
             </a>
           </div>
 
-          <p className="footer-copy">
-            Editiv © {new Date().getFullYear()}. All Rights Reserved.
-          </p>
-
-        </div>
-
+          <div className="footer-bottom-row">
+            <p className="footer-copy">
+              Editiv Agency © {new Date().getFullYear()}. All Rights Reserved.
+            </p>
+            <Link to="/client/login" className="footer-portal-link">
+              Client Portal →
+            </Link>
+          </div>
+        </footer>
       </div>
-
     </section>
   );
 }

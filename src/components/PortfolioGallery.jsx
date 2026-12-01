@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
 import "../styles/portfolioGallery.css";
 import API from "../config/api";
+import { optimizeImageUrl } from "../utils/cloudinaryOpt";
 
 export default function PortfolioGallery() {
-
   const [folders, setFolders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError]     = useState(false);
-  const navigate = useNavigate();
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     loadGallery();
@@ -18,20 +17,15 @@ export default function PortfolioGallery() {
   const loadGallery = async () => {
     setLoading(true);
     try {
-      const folderRes    = await axios.get(`${API}/folders`);
-      const portfolioRes = await axios.get(`${API}/portfolio`);
-
-      const folderData    = folderRes.data;
-      const portfolioData = portfolioRes.data;
-
-      const finalData = folderData.map(folder => ({
+      const folderRes = await axios.get(`${API}/folders`);
+      const finalData = folderRes.data.map((folder) => ({
         ...folder,
-        count: portfolioData.filter(item => item.folderId === folder._id).length,
+        count: folder.projectCount ?? 0,
       }));
 
       setFolders(finalData);
       setError(false);
-    } catch (err) {
+    } catch {
       setError(true);
     } finally {
       setLoading(false);
@@ -40,7 +34,6 @@ export default function PortfolioGallery() {
 
   return (
     <div className="portfolio-gallery-wrapper">
-
       <p className="gallery-small">RECENT WORK</p>
 
       <h2 className="gallery-title">
@@ -48,9 +41,7 @@ export default function PortfolioGallery() {
       </h2>
 
       <div className="gallery-grid">
-
         {loading ? (
-          /* ── Skeleton shimmer cards ── */
           Array.from({ length: 4 }).map((_, i) => (
             <div className="gallery-card gallery-skeleton" key={i}>
               <div className="skeleton-img" />
@@ -63,27 +54,27 @@ export default function PortfolioGallery() {
             Unable to load portfolio. Please try again later.
           </p>
         ) : (
-          folders.map(folder => (
-            <div
+          folders.map((folder) => (
+            <Link
               className="gallery-card"
               key={folder._id}
-              onClick={() => navigate(`/portfolio/${folder._id}`)}
+              to={`/portfolio/${folder._id}`}
             >
               <div className="gallery-img-wrap">
                 <img
-                  src={folder.coverImage || folder.image}
+                  src={optimizeImageUrl(folder.coverImage || folder.image, 600)}
                   alt={folder.name}
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
 
               <h3>{folder.name}</h3>
-              <p>{folder.count} Projects</p>
-            </div>
+              <p>{folder.count} {folder.count === 1 ? "Project" : "Projects"}</p>
+            </Link>
           ))
         )}
-
       </div>
-
     </div>
   );
 }

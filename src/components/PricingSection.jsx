@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import "../styles/pricing.css";
 import { FiZap, FiVideo, FiImage, FiSliders } from "react-icons/fi";
+import { buildWhatsAppUrl } from "../config/siteConfig";
 
 const packages = [
   {
     groupTitle: "Social Media Management",
-    note: "(Ad budget not included)",
+    note: "(Monthly retainers · Ad budget not included)",
     gridClass: "pricing-grid-3",
     plans: [
       {
         title: "Silver",
         subtitle: "Great for getting started",
-        price: "₹8,999",
+        price: "₹8,999 / mo",
         whatsappMessage:
           "Hi, I'm interested in Social Media Management (Silver). Please share details.",
         items: [
@@ -26,7 +27,7 @@ const packages = [
       {
         title: "Gold",
         subtitle: "For growing brands",
-        price: "₹17,999",
+        price: "₹17,999 / mo",
         badge: "Best Value",
         whatsappMessage:
           "Hi, I'm interested in Social Media Management (Gold). Please share details.",
@@ -42,7 +43,7 @@ const packages = [
       {
         title: "Diamond",
         subtitle: "The complete growth engine",
-        price: "₹29,999",
+        price: "₹29,999 / mo",
         badge: "Premium",
         isDiamond: true,
         whatsappMessage:
@@ -206,9 +207,7 @@ export default function PricingSection() {
 
                     <a
                       className={`plan-btn ${plan.isDiamond ? "diamond-btn" : ""}`}
-                      href={`https://wa.me/919436452223?text=${encodeURIComponent(
-                        plan.whatsappMessage
-                      )}`}
+                      href={buildWhatsAppUrl(plan.whatsappMessage)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

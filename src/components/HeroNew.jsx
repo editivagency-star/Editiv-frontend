@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { FiArrowUpRight, FiPlay } from "react-icons/fi";
+import { buildWhatsAppUrl, SOCIAL_LINKS } from "../config/siteConfig";
 import "../styles/heroNew.css";
 
-const WHATSAPP_NUMBER  = "919436452223";
 const WHATSAPP_MESSAGE = "Hi Editiv Agency! I want to discuss growth for my business.";
-const SHOWREEL_URL     =
-  "https://www.instagram.com/reel/DSrBdItgXBA/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==";
+const SHOWREEL_URL = SOCIAL_LINKS.instagram;
 
 const upperStats = [
   { value: "+80%", label: "Campaign Lift" },
@@ -19,7 +18,6 @@ const lowerStats = [
   { value: "₹40 Lakhs+", label: "Ad Spend" },
 ];
 
-
 export default function HeroNew() {
   const [loaded, setLoaded] = useState(false);
 
@@ -30,7 +28,7 @@ export default function HeroNew() {
 
   const handleWhatsApp = () => {
     window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
+      buildWhatsAppUrl(WHATSAPP_MESSAGE),
       "_blank",
       "noopener,noreferrer"
     );
@@ -46,24 +44,19 @@ export default function HeroNew() {
       id="home"
     >
       <div className="hero-new-inner">
-
         {/* ── LEFT — text ── */}
         <div className="hero-new-left">
-
-          {/* Badge */}
           <div className="hero-new-badge">
             <span className="badge-dot" />
             Performance + Creative Studio
           </div>
 
-          {/* Heading */}
           <h1 className="hero-new-heading">
             We Engineer <span className="hn-green">Growth</span>
             <br />
             for Modern Brands
           </h1>
 
-          {/* CTA buttons */}
           <div className="hero-new-cta">
             <button
               id="hero-talk-growth-btn"
@@ -71,7 +64,7 @@ export default function HeroNew() {
               className="hn-btn-primary"
               onClick={handleWhatsApp}
             >
-              Let's Talk Growth <FiArrowUpRight />
+              Let&apos;s Talk Growth <FiArrowUpRight />
             </button>
 
             <button
@@ -84,7 +77,6 @@ export default function HeroNew() {
             </button>
           </div>
 
-          {/* Stats cards */}
           <div className={`hn-stats-wrap ${loaded ? "hn-loaded-stats" : ""}`}>
             <div className="hn-stats-row">
               {upperStats.map((s) => (
@@ -114,37 +106,41 @@ export default function HeroNew() {
               loop
               muted
               playsInline
+              preload="metadata"
             />
 
-            {/* Floating tool icons */}
             <img
               src="/after-effects-3d-icon-png-download-5588282.webp"
-              alt="After Effects"
+              alt="Adobe After Effects"
               className="hn-float-icon hn-icon-ae"
+              decoding="async"
             />
             <img
               src="/adobe-illustrator-logo-on-a-transparent-background-free-png.webp"
-              alt="Figma"
+              alt="Adobe Illustrator"
               className="hn-float-icon hn-icon-figma"
+              decoding="async"
             />
             <img
               src="/adobe-premiere-pro-icon-free-png.webp"
-              alt="Premiere Pro"
+              alt="Adobe Premiere Pro"
               className="hn-float-icon hn-icon-ig"
+              decoding="async"
             />
             <img
               src="/free-meta-3d-icon-png-download-8250233.webp"
-              alt="Meta"
+              alt="Meta Ads"
               className="hn-float-icon hn-icon-meta"
+              decoding="async"
             />
             <img
               src="/photoshop-3d-icon-free-png.webp"
-              alt="Photoshop"
+              alt="Adobe Photoshop"
               className="hn-float-icon hn-icon-ps"
+              decoding="async"
             />
           </div>
         </div>
-
       </div>
     </section>
   );

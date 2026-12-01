@@ -42,7 +42,7 @@ export default function About() {
 
         {/* RIGHT: Image */}
         <ScrollReveal animation="fade-left" delay={200} className="about-image">
-          <img src="/About .avif" alt="About Editiv Agency" />
+          <img src="/about.avif" alt="About Editiv Agency" loading="lazy" decoding="async" />
         </ScrollReveal>
       </div>
 

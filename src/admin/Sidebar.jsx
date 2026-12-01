@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { useAdminAuth } from "../context/AdminAuthContext";
 import "../styles/sidebar.css";
 import {
   FiGrid,
@@ -25,11 +26,12 @@ const navItems = [
 ];
 
 export default function Sidebar() {
+  const { adminLogout } = useAdminAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
   const logout = () => {
-    localStorage.removeItem("adminToken");
+    adminLogout();
     navigate("/admin/login");
   };
 

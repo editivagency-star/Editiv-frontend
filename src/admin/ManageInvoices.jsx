@@ -17,7 +17,7 @@ import "../styles/manageInvoices.css";
 
 const defaultSender = {
   senderName: "Editiv Agency",
-  senderAddress: "Ramnagar 05, Agartala (W) Tripura - 799002",
+  senderAddress: "Ramnagar 08, Agartala (W) Tripura - 799002",
   senderContact: "+91 70854 19358",
   senderEmail: "editivagency@gmail.com",
 };
@@ -25,7 +25,7 @@ const defaultSender = {
 const defaultNotes = `50% of the total service fee must be paid before the work starts.
 One dedicated social media manager will handle and manage your social media accounts.
 Regular monitoring and optimization of Meta (Facebook & Instagram) ad campaigns will be done.
-The advertising budget is included in the quotation and must be paid in advance along with the initial payment.`;
+The advertising budget is not included in the service fee and must be paid separately by the client.`;
 
 const emptyItem = { qty: 1, description: "", duration: "1 month", price: 0, subtotal: 0 };
 

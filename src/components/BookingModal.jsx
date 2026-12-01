@@ -3,7 +3,7 @@ import axios from "axios";
 import "../styles/bookingModal.css";
 import API from "../config/api";
 import OtpModal from "./OtpModal";
-import { isEmailVerified } from "../utils/otpHelper";
+import { clearVerifiedEmail, getVerificationToken, isEmailVerified } from "../utils/otpHelper";
 
 export default function BookingModal({ open, onClose }) {
 
@@ -38,12 +38,14 @@ export default function BookingModal({ open, onClose }) {
     }));
   };
 
-  const sendBookingRequest = async () => {
+  const sendBookingRequest = async (overrideToken) => {
     setLoading(true);
     setError("");
 
+    const verificationToken = overrideToken || getVerificationToken(form.email);
+
     try {
-      await axios.post(`${API}/booking`, form);
+      await axios.post(`${API}/booking`, { ...form, verificationToken });
 
       setSuccess(true);
       setLoading(false);
@@ -63,7 +65,20 @@ export default function BookingModal({ open, onClose }) {
 
     } catch (err) {
       setLoading(false);
-      setError("Something went wrong. Try again.");
+      if (err?.response?.status === 401) {
+        clearVerifiedEmail(form.email);
+        setSendingOtp(true);
+        try {
+          await axios.post(`${API}/send-otp`, { email: form.email.trim() });
+          setShowOtpModal(true);
+        } catch (otpErr) {
+          setError(otpErr?.response?.data?.message || "Please verify your email to continue.");
+        } finally {
+          setSendingOtp(false);
+        }
+        return;
+      }
+      setError(err?.response?.data?.message || "Something went wrong. Try again.");
     }
   };
 
@@ -98,9 +113,9 @@ export default function BookingModal({ open, onClose }) {
     }
   };
 
-  const handleOtpVerified = () => {
+  const handleOtpVerified = (_email, verificationToken) => {
     setShowOtpModal(false);
-    sendBookingRequest();
+    sendBookingRequest(verificationToken);
   };
 
   return (

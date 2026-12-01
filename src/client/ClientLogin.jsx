@@ -4,11 +4,17 @@ import axios from "axios";
 import { FiMail, FiLock, FiLogIn, FiEye, FiEyeOff } from "react-icons/fi";
 import API from "../config/api";
 import { useClientAuth } from "../context/ClientAuthContext";
+import { usePageMeta } from "../utils/usePageMeta";
 import "../styles/clientLogin.css";
 
 export default function ClientLogin() {
   const { clientLogin } = useClientAuth();
   const navigate = useNavigate();
+
+  usePageMeta({
+    title: "Client Portal Sign In | Editiv Agency",
+    noIndex: true,
+  });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");

@@ -18,37 +18,37 @@ export default function ManageFolders() {
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchFolders();
-  }, []);
-
   // ================= FETCH FOLDERS + PROJECT COUNT =================
 
   const fetchFolders = async () => {
     try {
       const foldersRes = await axios.get(`${API}/folders`);
-      const portfolioRes = await axios.get(`${API}/portfolio`);
+      const foldersData = foldersRes.data.map(folder => ({
+        ...folder,
+        projectCount: folder.projectCount ?? 0
+      }));
 
-      const foldersData = foldersRes.data;
-      const portfolioData = portfolioRes.data;
-
-      const updatedFolders = foldersData.map(folder => {
-        const count = portfolioData.filter(
-          item => String(item.folderId) === String(folder._id)
-        ).length;
-
-        return {
-          ...folder,
-          projectCount: count
-        };
-      });
-
-      setFolders(updatedFolders);
-
+      setFolders(foldersData);
     } catch (err) {
       console.error("Fetch folders error:", err);
     }
   };
+
+  useEffect(() => {
+    let active = true;
+    axios.get(`${API}/folders`)
+      .then((foldersRes) => {
+        if (!active) return;
+        setFolders(foldersRes.data.map(folder => ({
+          ...folder,
+          projectCount: folder.projectCount ?? 0
+        })));
+      })
+      .catch((err) => {
+        console.error("Fetch folders error:", err);
+      });
+    return () => { active = false; };
+  }, []);
 
   // ================= DELETE FOLDER =================
 
@@ -67,7 +67,7 @@ export default function ManageFolders() {
 
       setFolders(prev => prev.filter(f => f._id !== id));
 
-    } catch (err) {
+    } catch {
       alert("Error deleting folder");
     }
   };
@@ -103,7 +103,7 @@ export default function ManageFolders() {
       setShowEdit(false);
       fetchFolders();
 
-    } catch (err) {
+    } catch {
       alert("Error updating folder");
     }
   };

@@ -1,13 +1,10 @@
 import "../styles/admin.css";
 
-import "../styles/admin.css";
-
 export default function AdminDashboard() {
-
   return (
     <div className="admin-content">
       <h1 className="admin-page-title">Admin Dashboard</h1>
-      <p className="admin-page-sub">Welcome 👋 Manage your portfolio here</p>
+      <p className="admin-page-sub">Welcome! Manage your portfolio, bookings, clients, projects, and invoices here.</p>
 
       {/* Add Portfolio Instructions */}
       <div className="admin-instruction-card">
@@ -19,24 +16,24 @@ export default function AdminDashboard() {
         <div className="admin-instruction-step">
           <h4>Step 1: Enter Project Title</h4>
           <div className="admin-instruction-images">
-            <img src="/image.png" alt="Enter Project Title" />
+            <img src="/admin-guide/step-title.webp" alt="Enter Project Title" loading="lazy" decoding="async" />
           </div>
         </div>
 
         <div className="admin-instruction-step">
           <h4>Step 2: Select or Create a Folder</h4>
           <p style={{ color: "rgba(255,255,255,0.6)", fontSize: "14px", marginBottom: "12px" }}>
-            If the folder already exists, select it from the dropdown. If it doesn't exist, click on <strong>Create New Folder</strong>.
+            If the folder already exists, select it from the dropdown. If it doesn&apos;t exist, click on <strong>Create New Folder</strong>.
             Choose a Name, choose the Folder Type (Image or Video), and choose a Thumbnail for the folder.<br /><br />
-            <em>Note: Please ensure the thumbnail image size's width & height match standard proportions.</em>
+            <em>Note: Please ensure the thumbnail image size&apos;s width &amp; height match standard proportions.</em>
           </p>
           <div className="admin-instruction-images">
-            <img src="/Screenshot 2026-04-12 145504.png" alt="Select Folder" />
-            <img src="/Screenshot 2026-04-12 145644.png" alt="Create New Folder Mode" />
-            <img src="/Screenshot 2026-04-12 145728.png" alt="Choose Folder Name" />
-            <img src="/Screenshot 2026-04-12 145821.png" alt="Choose Folder Type" />
-            <img src="/Screenshot 2026-04-12 145905.png" alt="Choose Folder Thumbnail" />
-            <img src="/Screenshot 2026-04-12 150016.png" alt="Click Create Folder" />
+            <img src="/admin-guide/select-folder.webp" alt="Select Folder" loading="lazy" decoding="async" />
+            <img src="/admin-guide/create-folder-mode.webp" alt="Create New Folder Mode" loading="lazy" decoding="async" />
+            <img src="/admin-guide/folder-name.webp" alt="Choose Folder Name" loading="lazy" decoding="async" />
+            <img src="/admin-guide/folder-type.webp" alt="Choose Folder Type" loading="lazy" decoding="async" />
+            <img src="/admin-guide/folder-thumb.webp" alt="Choose Folder Thumbnail" loading="lazy" decoding="async" />
+            <img src="/admin-guide/click-create-folder.webp" alt="Click Create Folder" loading="lazy" decoding="async" />
           </div>
         </div>
 
@@ -47,7 +44,7 @@ export default function AdminDashboard() {
             Then click <strong>Upload Portfolio</strong>.
           </p>
           <div className="admin-instruction-images">
-            <img src="/Screenshot 2026-04-12 150126.png" alt="Upload Video Item" />
+            <img src="/admin-guide/upload-video.webp" alt="Upload Video Item" loading="lazy" decoding="async" />
           </div>
         </div>
       </div>
@@ -59,12 +56,12 @@ export default function AdminDashboard() {
         <div className="admin-instruction-step">
           <h4>View and Manage Folders</h4>
           <p style={{ color: "rgba(255,255,255,0.6)", fontSize: "14px", marginBottom: "12px" }}>
-            You'll find all the folders you have created displayed here. You can delete the whole folder at once.
+            You&apos;ll find all the folders you have created displayed here. You can delete the whole folder at once.
           </p>
           <div className="admin-instruction-images">
-            <img src="/Screenshot 2026-04-12 150327.png" alt="All Folders" />
-            <img src="/Screenshot 2026-04-12 150429.png" alt="Folder Options" />
-            <img src="/Screenshot 2026-04-12 150508.png" alt="Delete Folder Action" />
+            <img src="/admin-guide/all-folders.webp" alt="All Folders" loading="lazy" decoding="async" />
+            <img src="/admin-guide/folder-options.webp" alt="Folder Options" loading="lazy" decoding="async" />
+            <img src="/admin-guide/delete-folder.webp" alt="Delete Folder Action" loading="lazy" decoding="async" />
           </div>
         </div>
 
@@ -74,7 +71,7 @@ export default function AdminDashboard() {
             You can also enter a folder and delete only one specific image or video at a time if needed.
           </p>
           <div className="admin-instruction-images">
-            <img src="/Screenshot 2026-04-12 150610.png" alt="Delete Individual Item" />
+            <img src="/admin-guide/delete-item.webp" alt="Delete Individual Item" loading="lazy" decoding="async" />
           </div>
         </div>
       </div>
@@ -86,10 +83,10 @@ export default function AdminDashboard() {
         <div className="admin-instruction-step">
           <h4>Viewing Enquiries</h4>
           <p style={{ color: "rgba(255,255,255,0.6)", fontSize: "14px", marginBottom: "12px" }}>
-            You'll find the list of everyone who has submitted an enquiry through the website.
+            You&apos;ll find the list of everyone who has submitted an enquiry through the website.
           </p>
           <div className="admin-instruction-images">
-            <img src="/Screenshot 2026-04-12 150652.png" alt="Enquiries List" />
+            <img src="/admin-guide/enquiries-list.webp" alt="Enquiries List" loading="lazy" decoding="async" />
           </div>
         </div>
 
@@ -100,13 +97,12 @@ export default function AdminDashboard() {
             When the deal is closed successfully, click <strong>Contacted</strong> again to turn it into <strong>Closed</strong>.
           </p>
           <div className="admin-instruction-images">
-            <img src="/Screenshot 2026-04-12 150811.png" alt="Status New" />
-            <img src="/Screenshot 2026-04-12 150911.png" alt="Status Contacted" />
-            <img src="/Screenshot 2026-04-12 151012.png" alt="Status Closed" />
+            <img src="/admin-guide/status-new.webp" alt="Status New" loading="lazy" decoding="async" />
+            <img src="/admin-guide/status-contacted.webp" alt="Status Contacted" loading="lazy" decoding="async" />
+            <img src="/admin-guide/status-closed.webp" alt="Status Closed" loading="lazy" decoding="async" />
           </div>
         </div>
       </div>
-
     </div>
   );
 }

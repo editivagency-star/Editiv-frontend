@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useNavigate, Outlet } from "react-router-dom";
 import { FiGrid, FiLogOut, FiMenu, FiX } from "react-icons/fi";
 import { useClientAuth } from "../context/ClientAuthContext";
+import { usePageMeta } from "../utils/usePageMeta";
 import "../styles/clientLayout.css";
 
 const navItems = [
@@ -12,6 +13,11 @@ export default function ClientLayout({ children }) {
   const { isClientAuthenticated, clientUser, clientLogout, loading } = useClientAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  usePageMeta({
+    title: "Client Portal | Editiv Agency",
+    noIndex: true,
+  });
 
   useEffect(() => {
     if (!loading && !isClientAuthenticated) {

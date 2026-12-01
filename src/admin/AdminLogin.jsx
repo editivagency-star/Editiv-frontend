@@ -1,15 +1,25 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../styles/adminLogin.css";
 import API from "../config/api";
+import { useAdminAuth } from "../context/AdminAuthContext";
+import { usePageMeta } from "../utils/usePageMeta";
 import { FiMail, FiLock, FiLogIn, FiEye, FiEyeOff } from "react-icons/fi";
 
 export default function AdminLogin() {
+  const { adminLogin } = useAdminAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  usePageMeta({
+    title: "Admin Sign In | Editiv Agency",
+    noIndex: true,
+  });
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -22,9 +32,8 @@ export default function AdminLogin() {
         password,
       });
 
-      localStorage.setItem("adminToken", res.data.token);
-      window.location.href = "/admin/dashboard";
-
+      adminLogin(res.data.token);
+      navigate("/admin/dashboard", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Invalid credentials");
     } finally {
@@ -34,16 +43,12 @@ export default function AdminLogin() {
 
   return (
     <div className="al-wrapper">
-
-      {/* Background glow orbs */}
       <div className="al-orb al-orb-1" />
       <div className="al-orb al-orb-2" />
 
       <div className="al-card">
-
-        {/* Logo / Brand */}
         <div className="al-brand">
-          <img src="/Editiv.png" alt="EditIV" className="al-logo" />
+          <img src="/Editiv.png" alt="Editiv Agency" className="al-logo" />
           <p className="al-brand-label">Admin Portal</p>
         </div>
 
@@ -57,7 +62,6 @@ export default function AdminLogin() {
         )}
 
         <form className="al-form" onSubmit={handleLogin}>
-
           <div className="al-field">
             <FiMail className="al-field-icon" />
             <input
@@ -100,11 +104,9 @@ export default function AdminLogin() {
               </>
             )}
           </button>
-
         </form>
 
-        <p className="al-footer">EditIV © {new Date().getFullYear()}</p>
-
+        <p className="al-footer">Editiv Agency © {new Date().getFullYear()}</p>
       </div>
     </div>
   );

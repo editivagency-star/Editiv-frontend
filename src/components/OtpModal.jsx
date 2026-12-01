@@ -100,8 +100,8 @@ export default function OtpModal({ isOpen, email, onClose, onVerified }) {
       });
 
       if (res.data.success) {
-        saveVerifiedEmail(email);
-        onVerified(email);
+        saveVerifiedEmail(email, res.data.verificationToken);
+        onVerified(email, res.data.verificationToken);
       }
     } catch (err) {
       setError(
